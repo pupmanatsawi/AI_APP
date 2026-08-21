@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4E2E7F">
+<title>นับสินค้าจากรูปถ่าย</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+<style>
+/* ==========================================================================
+   My CI — Primary #4E2E7F / Secondary #2D1B4E / Accent #8B5CF6
+   ฟอนต์ LINE Seed Sans TH (self-host ที่ /fonts/ ถ้ามีไฟล์ ไม่มีก็ใช้ fallback)
+   ========================================================================== */
+@font-face {
+  font-family: 'LINE Seed Sans TH';
+  src: url('/fonts/LINESeedSansTH_W_Rg.woff2') format('woff2');
+  font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: 'LINE Seed Sans TH';
+  src: url('/fonts/LINESeedSansTH_W_Bd.woff2') format('woff2');
+  font-weight: 700; font-display: swap;
+}
+@font-face {
+  font-family: 'LINE Seed Sans TH';
+  src: url('/fonts/LINESeedSansTH_W_XBd.woff2') format('woff2');
+  font-weight: 800; font-display: swap;
+}
+
+:root {
+  --primary: #4E2E7F;
+  --secondary: #2D1B4E;
+  --accent: #8B5CF6;
+
+  --primary-50: #F3EFF9;  --primary-100: #E5DCF0; --primary-200: #C9B8E1;
+  --primary-300: #A98FCE; --primary-400: #7B57A6; --primary-600: #422769;
+  --primary-700: #362054; --primary-800: #2A183F; --primary-900: #1D1029;
+
+  --accent-50: #F5F0FF; --accent-100: #EDE4FF; --accent-200: #D9C6FE;
+  --accent-800: #5420A8;
+
+  --neutral-50: #FAFAFB;  --neutral-100: #F4F4F6; --neutral-200: #E7E7EB;
+  --neutral-300: #CFCFD6; --neutral-500: #6E6E7C; --neutral-700: #3A3A43;
+  --neutral-800: #26262C;
+
+  --success: #16A34A; --warning: #D97706; --error: #DC2626;
+
+  --font-sans: 'LINE Seed Sans TH', 'LINE Seed Sans', -apple-system,
+               'Segoe UI', 'Noto Sans Thai', sans-serif;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --focus-ring: 0 0 0 4px rgba(139, 92, 246, .45);
+  --shadow-md: 0 4px 14px rgba(29, 16, 41, .12);
+  --shadow-lg: 0 -4px 20px rgba(29, 16, 41, .10);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  padding: 0 0 calc(96px + env(safe-area-inset-bottom));
+  background: var(--neutral-100);
+  color: var(--neutral-800);
+  font-family: var(--font-sans);
+  font-size: 19px;          /* ตัวใหญ่กว่าปกติ อ่านง่าย */
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { color: var(--secondary); line-height: 1.3; margin: 0; font-weight: 700; }
+
+button { font: inherit; font-weight: 700; cursor: pointer; }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 10px; }
+
+/* ---------- Header ---------- */
+.app-header {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff;
+  padding: calc(18px + env(safe-area-inset-top)) 20px 18px;
+  display: flex; align-items: center; gap: 12px;
+  position: sticky; top: 0; z-index: 20;
+}
+.app-header .logo { font-size: 34px; line-height: 1; }
+.app-header h1 { color: #fff; font-size: 24px; font-weight: 800; }
+.app-header p { margin: 2px 0 0; font-size: 15px; opacity: .9; }
+
+/* ---------- Layout ---------- */
+main { padding: 20px 16px 8px; max-width: 640px; margin: 0 auto; }
+.screen { display: none; }
+.screen.active { display: block; animation: fade .2s ease-out; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.card {
+  background: #fff; border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-lg); padding: 22px; margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(29, 16, 41, .06);
+}
+
+/* ---------- ปุ่มใหญ่ ---------- */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; min-height: 68px; padding: 16px 22px;
+  border: 2px solid transparent; border-radius: var(--radius);
+  font-size: 21px; font-weight: 700; text-align: center;
+  transition: background .15s, transform .05s;
+}
+.btn:active { transform: scale(.985); }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: var(--shadow-md); }
+.btn-primary:active { background: var(--primary-600); }
+.btn-secondary { background: #fff; color: var(--primary); border-color: var(--primary); }
+.btn-secondary:active { background: var(--primary-50); }
+.btn-ghost { background: transparent; color: var(--primary); min-height: 56px; font-size: 18px; }
+.btn-danger { background: #fff; color: var(--error); border-color: var(--error); min-height: 56px; font-size: 18px; }
+.btn[disabled] { opacity: .5; pointer-events: none; }
+.btn .ic { font-size: 28px; line-height: 1; }
+.btn-row { display: flex; gap: 12px; }
+.btn-row .btn { flex: 1; }
+
+/* ปุ่มถ่ายรูปหลัก — ใหญ่พิเศษ */
+.capture-btn { min-height: 128px; font-size: 26px; font-weight: 800; flex-direction: column; gap: 6px; }
+.capture-btn .ic { font-size: 46px; }
+input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+/* ---------- ผลลัพธ์ ---------- */
+.total-box {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; border-radius: var(--radius-lg);
+  padding: 24px; text-align: center; margin-bottom: 18px;
+}
+.total-box .label { font-size: 18px; opacity: .92; }
+.total-box .num { font-size: 68px; font-weight: 800; line-height: 1.05; margin: 4px 0; }
+.total-box .sub { font-size: 17px; opacity: .92; }
+
+.item-list { list-style: none; margin: 0; padding: 0; }
+.item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 16px; border: 2px solid var(--neutral-200);
+  border-radius: var(--radius); margin-bottom: 12px; background: #fff;
+}
+.item .idx {
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--primary-100); color: var(--primary-700);
+  display: grid; place-items: center; font-size: 17px; font-weight: 800;
+}
+.item .body { flex: 1; min-width: 0; }
+.item .name { font-size: 22px; font-weight: 700; color: var(--secondary); word-break: break-word; }
+.item .note { font-size: 15px; color: var(--warning); margin-top: 2px; }
+.item .qty {
+  flex: none; text-align: right; color: var(--primary);
+  font-size: 40px; font-weight: 800; line-height: 1.1;
+}
+.item .qty small { display: block; font-size: 15px; font-weight: 400; color: var(--neutral-500); }
+
+.summary-line {
+  background: var(--accent-50); border: 1px solid var(--accent-200);
+  color: var(--primary-700); border-radius: var(--radius);
+  padding: 14px 18px; font-size: 18px; margin-bottom: 18px;
+}
+
+.preview { width: 100%; border-radius: var(--radius); display: block; border: 1px solid var(--neutral-200); }
+
+.saved-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #E7F7EE; color: #14803C; border-radius: 999px;
+  padding: 8px 18px; font-size: 17px; font-weight: 700; margin-bottom: 16px;
+}
+
+/* ---------- กำลังประมวลผล ---------- */
+.loading { text-align: center; padding: 30px 10px; }
+.spinner {
+  width: 76px; height: 76px; margin: 0 auto 22px;
+  border: 8px solid var(--primary-100); border-top-color: var(--primary);
+  border-radius: 50%; animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading h2 { font-size: 24px; margin-bottom: 6px; }
+.loading p { font-size: 18px; color: var(--neutral-500); margin: 0; }
+
+/* ---------- แจ้งเตือน ---------- */
+.alert {
+  border-radius: var(--radius); padding: 18px 20px; font-size: 18px;
+  margin-bottom: 18px; border: 2px solid;
+}
+.alert-error { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }
+.alert-error strong { display: block; font-size: 20px; margin-bottom: 4px; }
+.alert-info { background: var(--primary-50); border-color: var(--primary-200); color: var(--primary-700); }
+
+/* ---------- ประวัติ ---------- */
+.hist {
+  display: flex; gap: 14px; align-items: center; width: 100%;
+  background: #fff; border: 1px solid var(--neutral-200);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+  text-align: left; color: inherit;
+}
+.hist img {
+  flex: none; width: 76px; height: 76px; object-fit: cover;
+  border-radius: 12px; background: var(--neutral-200);
+}
+.hist .body { flex: 1; min-width: 0; }
+.hist .when { font-size: 16px; color: var(--neutral-500); }
+.hist .what {
+  font-size: 19px; font-weight: 700; color: var(--secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hist .big { flex: none; text-align: center; color: var(--primary); }
+.hist .big b { display: block; font-size: 32px; font-weight: 800; line-height: 1.1; }
+.hist .big span { font-size: 14px; color: var(--neutral-500); }
+
+.stat-row { display: flex; gap: 12px; margin-bottom: 18px; }
+.stat {
+  flex: 1; background: #fff; border: 1px solid var(--neutral-200);
+  border-radius: var(--radius); padding: 16px; text-align: center;
+}
+.stat b { display: block; font-size: 34px; font-weight: 800; color: var(--primary); line-height: 1.15; }
+.stat span { font-size: 15px; color: var(--neutral-500); }
+
+.empty { text-align: center; padding: 50px 20px; color: var(--neutral-500); }
+.empty .ic { font-size: 64px; display: block; margin-bottom: 12px; }
+.empty p { font-size: 19px; margin: 0; }
+
+/* ---------- รายละเอียดประวัติ (modal) ---------- */
+.sheet-bg {
+  position: fixed; inset: 0; background: rgba(29, 16, 41, .55);
+  display: none; z-index: 40; align-items: flex-end;
+}
+.sheet-bg.open { display: flex; }
+.sheet {
+  background: var(--neutral-100); width: 100%; max-height: 92vh; overflow-y: auto;
+  border-radius: 24px 24px 0 0; padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
+}
+.sheet-head {
+  position: sticky; top: 0; background: var(--neutral-100); padding: 12px 4px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.sheet-head h2 { font-size: 21px; }
+.icon-btn {
+  flex: none; width: 48px; height: 48px; border-radius: 50%;
+  border: 1px solid var(--neutral-300); background: #fff;
+  font-size: 22px; display: grid; place-items: center; color: var(--neutral-700);
+}
+
+/* ---------- แถบเมนูล่าง ---------- */
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+  display: flex; background: #fff; border-top: 1px solid var(--neutral-200);
+  padding-bottom: env(safe-area-inset-bottom); box-shadow: var(--shadow-lg);
+}
+.tab {
+  flex: 1; background: none; border: 0; padding: 12px 4px 14px;
+  color: var(--neutral-500); font-size: 15px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.tab .ic { font-size: 28px; line-height: 1; }
+.tab[aria-selected=true] { color: var(--primary); }
+.tab .badge {
+  position: absolute; transform: translate(22px, -6px);
+  background: var(--accent); color: #fff; border-radius: 999px;
+  font-size: 12px; padding: 1px 7px; font-weight: 800;
+}
+
+.hint { font-size: 16px; color: var(--neutral-500); text-align: center; margin: 4px 0 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <span class="logo" aria-hidden="true">📦</span>
+  <div>
+    <h1>นับสินค้าจากรูปถ่าย</h1>
+    <p>ถ่ายรูป แล้วให้ AI นับให้</p>
+  </div>
+</header>
+
+<main>
+  <!-- ============ หน้าถ่ายรูป ============ -->
+  <section id="screen-capture" class="screen active" aria-labelledby="tab-capture">
+    <div id="capture-home">
+      <div class="card">
+        <h2 style="font-size:22px;margin-bottom:6px">เริ่มนับสินค้า</h2>
+        <p style="margin:0 0 20px;color:var(--neutral-500);font-size:17px">
+          วางสินค้าให้เห็นครบทุกชิ้น แล้วกดถ่ายรูป
+        </p>
+
+        <label class="btn btn-primary capture-btn" for="file-camera">
+          <span class="ic" aria-hidden="true">📷</span>
+          <span>ถ่ายรูปสินค้า</span>
+        </label>
+        <input type="file" id="file-camera" accept="image/*" capture="environment">
+
+        <div style="height:12px"></div>
+
+        <label class="btn btn-secondary" for="file-gallery">
+          <span class="ic" aria-hidden="true">🖼️</span>
+          <span>เลือกรูปจากเครื่อง</span>
+        </label>
+        <input type="file" id="file-gallery" accept="image/*">
+
+        <p class="hint">ถ่ายในที่แสงสว่าง วางของไม่ให้ซ้อนกัน จะนับได้แม่นขึ้น</p>
+      </div>
+
+      <div id="last-result-teaser"></div>
+    </div>
+
+    <!-- กำลังประมวลผล -->
+    <div id="capture-loading" class="card loading" hidden>
+      <div class="spinner" role="status" aria-live="polite"></div>
+      <h2>กำลังนับสินค้า…</h2>
+      <p id="loading-step">ส่งรูปให้ AI ตรวจดู</p>
+    </div>
+
+    <!-- ผลลัพธ์ -->
+    <div id="capture-result" hidden>
+      <div id="result-error"></div>
+      <div id="result-content"></div>
+      <div class="btn-row" style="margin-bottom:14px">
+        <button class="btn btn-primary" id="btn-again">
+          <span class="ic" aria-hidden="true">📷</span><span>ถ่ายใหม่</span>
+        </button>
+      </div>
+      <button class="btn btn-ghost" id="btn-goto-history">ดูประวัติทั้งหมด →</button>
+    </div>
+  </section>
+
+  <!-- ============ หน้าประวัติ ============ -->
+  <section id="screen-history" class="screen" aria-labelledby="tab-history">
+    <div id="history-stats"></div>
+    <div id="history-list"></div>
+  </section>
+</main>
+
+<!-- แผ่นรายละเอียดประวัติ -->
+<div class="sheet-bg" id="sheet-bg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <h2 id="sheet-title">รายละเอียด</h2>
+      <button class="icon-btn" id="sheet-close" aria-label="ปิด">✕</button>
+    </div>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+<nav class="tabbar" role="tablist">
+  <button class="tab" id="tab-capture" role="tab" aria-selected="true" aria-controls="screen-capture">
+    <span class="ic" aria-hidden="true">📷</span><span>ถ่ายรูป</span>
+  </button>
+  <button class="tab" id="tab-history" role="tab" aria-selected="false" aria-controls="screen-history">
+    <span class="ic" aria-hidden="true">🗂️</span><span>ประวัติ<span class="badge" id="hist-count" hidden>0</span></span>
+  </button>
+</nav>
+
+<script>
+/* =========================================================================
+   1) ที่เก็บข้อมูล — IndexedDB (เก็บรูปย่อ + รายการสินค้าของทุก transaction)
+   ========================================================================= */
+const DB_NAME = 'stock-count-db';
+const STORE = 'transactions';
+let dbPromise = null;
+
+function openDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE)) {
+        const store = db.createObjectStore(STORE, { keyPath: 'id' });
+        store.createIndex('createdAt', 'createdAt');
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+
+async function tx(mode, fn) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const t = db.transaction(STORE, mode);
+    const store = t.objectStore(STORE);
+    let result;
+    try { result = fn(store); } catch (e) { reject(e); return; }
+    t.oncomplete = () => resolve(result && result.result !== undefined ? result.result : result);
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error);
+  });
+}
+
+const db = {
+  add: (rec) => tx('readwrite', (s) => s.add(rec)),
+  all: () => tx('readonly', (s) => s.getAll()),
+  remove: (id) => tx('readwrite', (s) => s.delete(id)),
+  clear: () => tx('readwrite', (s) => s.clear()),
+};
+
+/* =========================================================================
+   2) จัดการรูปภาพ — ย่อขนาดก่อนส่ง (ประหยัดเน็ต + เร็วขึ้น) และทำรูปย่อเก็บไว้
+   ========================================================================= */
+async function loadBitmap(file) {
+  if ('createImageBitmap' in window) {
+    try {
+      return await createImageBitmap(file, { imageOrientation: 'from-image' });
+    } catch { /* ตกไปใช้วิธีสำรอง */ }
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
+function toJpeg(source, maxDim, quality) {
+  const w = source.width, h = source.height;
+  const scale = Math.min(1, maxDim / Math.max(w, h));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', quality);
+}
+
+async function prepareImage(file) {
+  const bmp = await loadBitmap(file);
+  const full = toJpeg(bmp, 1280, 0.78);   // ส่งให้ AI
+  const thumb = toJpeg(bmp, 320, 0.7);    // เก็บในเครื่อง
+  if (bmp.close) bmp.close();
+  return { full, thumb };
+}
+
+/* =========================================================================
+   3) เรียก API (key อยู่ฝั่ง server เท่านั้น)
+   ========================================================================= */
+async function countProducts(dataUrl) {
+  const res = await fetch('/api/count', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ image: dataUrl }),
+  });
+  let data = null;
+  try { data = await res.json(); } catch { /* ไม่ใช่ JSON */ }
+  if (!res.ok) {
+    const err = new Error((data && (data.error || data.detail)) || `เซิร์ฟเวอร์ตอบกลับ ${res.status}`);
+    err.detail = data && data.detail;
+    err.hint = data && data.hint;
+    throw err;
+  }
+  return data;
+}
+
+/* =========================================================================
+   4) ตัวช่วยแสดงผล
+   ========================================================================= */
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const THAI_MONTH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function fmtDate(ts) {
+  const d = new Date(ts);
+  const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return `${d.getDate()} ${THAI_MONTH[d.getMonth()]} ${d.getFullYear() + 543} เวลา ${time}`;
+}
+function fmtShort(ts) {
+  const d = new Date(ts);
+  const today = new Date();
+  const sameDay = d.toDateString() === today.toDateString();
+  const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  if (sameDay) return `วันนี้ ${time}`;
+  return `${d.getDate()} ${THAI_MONTH[d.getMonth()]} ${time}`;
+}
+
+function itemListHtml(items) {
+  if (!items.length) {
+    return `<div class="alert alert-info">ไม่พบสินค้าในรูปนี้ ลองถ่ายให้เห็นสินค้าชัดขึ้นอีกครั้งครับ</div>`;
+  }
+  return `<ul class="item-list">` + items.map((it, i) => `
+    <li class="item">
+      <span class="idx">${i + 1}</span>
+      <span class="body">
+        <span class="name">${esc(it.name)}</span>
+        ${it.note ? `<span class="note">⚠ ${esc(it.note)}</span>` : ''}
+      </span>
+      <span class="qty">${it.quantity}<small>ชิ้น</small></span>
+    </li>`).join('') + `</ul>`;
+}
+
+/* =========================================================================
+   5) หน้าจอ / การนำทาง
+   ========================================================================= */
+function showScreen(name) {
+  for (const s of document.querySelectorAll('.screen')) s.classList.remove('active');
+  $('#screen-' + name).classList.add('active');
+  $('#tab-capture').setAttribute('aria-selected', String(name === 'capture'));
+  $('#tab-history').setAttribute('aria-selected', String(name === 'history'));
+  window.scrollTo({ top: 0 });
+  if (name === 'history') renderHistory();
+}
+
+function setCaptureView(view) { // 'home' | 'loading' | 'result'
+  $('#capture-home').hidden = view !== 'home';
+  $('#capture-loading').hidden = view !== 'loading';
+  $('#capture-result').hidden = view !== 'result';
+  window.scrollTo({ top: 0 });
+}
+
+$('#tab-capture').addEventListener('click', () => showScreen('capture'));
+$('#tab-history').addEventListener('click', () => showScreen('history'));
+$('#btn-again').addEventListener('click', () => { setCaptureView('home'); refreshTeaser(); });
+$('#btn-goto-history').addEventListener('click', () => showScreen('history'));
+
+/* =========================================================================
+   6) ขั้นตอนหลัก: เลือกรูป → ย่อ → ส่ง AI → แสดงผล → บันทึกลงเครื่อง
+   ========================================================================= */
+let busy = false;
+
+async function handleFile(file) {
+  if (!file || busy) return;
+  if (!file.type.startsWith('image/')) {
+    alert('ไฟล์นี้ไม่ใช่รูปภาพครับ');
+    return;
+  }
+  busy = true;
+  setCaptureView('loading');
+  $('#loading-step').textContent = 'กำลังเตรียมรูป…';
+
+  try {
+    const { full, thumb } = await prepareImage(file);
+    $('#loading-step').textContent = 'ส่งรูปให้ AI ตรวจนับ… (ประมาณ 5–15 วินาที)';
+
+    const result = await countProducts(full);
+
+    const record = {
+      id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      createdAt: Date.now(),
+      items: result.items,
+      total: result.total,
+      summary: result.summary,
+      model: result.model,
+      thumb,
+    };
+    await db.add(record);          // บันทึก transaction ลงเครื่อง
+    renderResult(record);
+    setCaptureView('result');
+    updateBadge();
+  } catch (err) {
+    renderError(err);
+    setCaptureView('result');
+  } finally {
+    busy = false;
+    $('#file-camera').value = '';
+    $('#file-gallery').value = '';
+  }
+}
+
+$('#file-camera').addEventListener('change', (e) => handleFile(e.target.files[0]));
+$('#file-gallery').addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+function renderResult(rec) {
+  $('#result-error').innerHTML = '';
+  $('#result-content').innerHTML = `
+    <div class="saved-chip">✓ บันทึกในประวัติแล้ว</div>
+    <div class="total-box">
+      <div class="label">รวมทั้งหมด</div>
+      <div class="num">${rec.total}</div>
+      <div class="sub">ชิ้น · ${rec.items.length} ชนิด</div>
+    </div>
+    ${rec.summary ? `<div class="summary-line">${esc(rec.summary)}</div>` : ''}
+    ${itemListHtml(rec.items)}
+    <div class="card" style="padding:14px">
+      <img class="preview" src="${rec.thumb}" alt="รูปที่ถ่าย">
+      <p class="hint" style="margin-top:10px">${esc(fmtDate(rec.createdAt))}</p>
+    </div>`;
+}
+
+function renderError(err) {
+  $('#result-content').innerHTML = '';
+  $('#result-error').innerHTML = `
+    <div class="alert alert-error">
+      <strong>นับไม่สำเร็จ</strong>
+      ${esc(err.message || 'เกิดข้อผิดพลาด')}
+      ${err.hint ? `<div style="margin-top:8px;font-size:16px">${esc(err.hint)}</div>` : ''}
+    </div>
+    <p class="hint" style="margin-bottom:14px">ลองตรวจสอบสัญญาณอินเทอร์เน็ต แล้วกดถ่ายใหม่อีกครั้ง</p>`;
+}
+
+/* =========================================================================
+   7) หน้าประวัติ
+   ========================================================================= */
+async function loadAll() {
+  const all = await db.all();
+  return all.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+async function refreshTeaser() {
+  const all = await loadAll();
+  const box = $('#last-result-teaser');
+  if (!all.length) { box.innerHTML = ''; return; }
+  const last = all[0];
+  box.innerHTML = `
+    <h3 style="font-size:19px;margin:4px 0 10px">ครั้งล่าสุด</h3>
+    <button class="hist" data-id="${last.id}">
+      <img src="${last.thumb}" alt="">
+      <span class="body">
+        <span class="when">${esc(fmtShort(last.createdAt))}</span>
+        <span class="what">${esc(last.items.map((i) => i.name).join(', ') || 'ไม่พบสินค้า')}</span>
+      </span>
+      <span class="big"><b>${last.total}</b><span>ชิ้น</span></span>
+    </button>`;
+}
+
+async function renderHistory() {
+  const all = await loadAll();
+  updateBadge();
+  const stats = $('#history-stats');
+  const list = $('#history-list');
+
+  if (!all.length) {
+    stats.innerHTML = '';
+    list.innerHTML = `
+      <div class="empty">
+        <span class="ic" aria-hidden="true">🗂️</span>
+        <p>ยังไม่มีประวัติการนับ<br>กดปุ่ม “ถ่ายรูป” เพื่อเริ่มใช้งาน</p>
+      </div>`;
+    return;
+  }
+
+  const totalPieces = all.reduce((s, r) => s + r.total, 0);
+  stats.innerHTML = `
+    <div class="stat-row">
+      <div class="stat"><b>${all.length}</b><span>ครั้งที่นับ</span></div>
+      <div class="stat"><b>${totalPieces}</b><span>ชิ้นรวมทั้งหมด</span></div>
+    </div>`;
+
+  list.innerHTML = all.map((r) => `
+    <button class="hist" data-id="${r.id}">
+      <img src="${r.thumb}" alt="">
+      <span class="body">
+        <span class="when">${esc(fmtShort(r.createdAt))}</span>
+        <span class="what">${esc(r.items.map((i) => `${i.name} ${i.quantity}`).join(', ') || 'ไม่พบสินค้า')}</span>
+      </span>
+      <span class="big"><b>${r.total}</b><span>ชิ้น</span></span>
+    </button>`).join('') + `
+    <button class="btn btn-danger" id="btn-clear-all" style="margin-top:8px">🗑 ล้างประวัติทั้งหมด</button>`;
+}
+
+/* คลิกรายการประวัติ (ใช้ event delegation ครอบทั้งหน้า) */
+document.addEventListener('click', async (e) => {
+  const histBtn = e.target.closest('.hist');
+  if (histBtn) { openSheet(histBtn.dataset.id); return; }
+
+  if (e.target.closest('#btn-clear-all')) {
+    if (confirm('ลบประวัติการนับทั้งหมด? ข้อมูลจะหายถาวร')) {
+      await db.clear();
+      renderHistory();
+      refreshTeaser();
+      updateBadge();
+    }
+  }
+});
+
+/* ---------- แผ่นรายละเอียด ---------- */
+async function openSheet(id) {
+  const all = await loadAll();
+  const rec = all.find((r) => r.id === id);
+  if (!rec) return;
+
+  $('#sheet-title').textContent = fmtDate(rec.createdAt);
+  $('#sheet-body').innerHTML = `
+    <div class="total-box">
+      <div class="label">รวมทั้งหมด</div>
+      <div class="num">${rec.total}</div>
+      <div class="sub">ชิ้น · ${rec.items.length} ชนิด</div>
+    </div>
+    ${rec.summary ? `<div class="summary-line">${esc(rec.summary)}</div>` : ''}
+    ${itemListHtml(rec.items)}
+    <div class="card" style="padding:14px">
+      <img class="preview" src="${rec.thumb}" alt="รูปที่ถ่าย">
+    </div>
+    <button class="btn btn-danger" data-del="${rec.id}">🗑 ลบรายการนี้</button>`;
+  $('#sheet-bg').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSheet() {
+  $('#sheet-bg').classList.remove('open');
+  document.body.style.overflow = '';
+}
+$('#sheet-close').addEventListener('click', closeSheet);
+$('#sheet-bg').addEventListener('click', (e) => { if (e.target.id === 'sheet-bg') closeSheet(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+$('#sheet-body').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-del]');
+  if (!btn) return;
+  if (!confirm('ลบรายการนี้ออกจากประวัติ?')) return;
+  await db.remove(btn.dataset.del);
+  closeSheet();
+  renderHistory();
+  refreshTeaser();
+  updateBadge();
+});
+
+/* ---------- ตัวเลขบนแท็บประวัติ ---------- */
+async function updateBadge() {
+  const all = await db.all();
+  const el = $('#hist-count');
+  el.hidden = all.length === 0;
+  el.textContent = all.length > 99 ? '99+' : all.length;
+}
+
+/* ---------- เริ่มทำงาน ---------- */
+refreshTeaser();
+updateBadge();
+</script>
+</body>
+</html>

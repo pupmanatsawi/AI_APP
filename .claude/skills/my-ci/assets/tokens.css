@@ -1,0 +1,184 @@
+/* ==========================================================================
+   My CI — brand tokens
+   Primary #4E2E7F | Secondary #2D1B4E | Accent #8B5CF6 | LINE Seed Sans TH
+   ========================================================================== */
+
+/* --- Font: self-host the woff2 files from https://seed.line.me ------------- */
+@font-face {
+  font-family: 'LINE Seed Sans TH';
+  src: url('/fonts/LINESeedSansTH_W_Rg.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LINE Seed Sans TH';
+  src: url('/fonts/LINESeedSansTH_W_Bd.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LINE Seed Sans TH';
+  src: url('/fonts/LINESeedSansTH_W_XBd.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root {
+  /* Brand */
+  --primary:   #4E2E7F;
+  --secondary: #2D1B4E;
+  --accent:    #8B5CF6;
+
+  --primary-50: #F3EFF9;  --primary-100: #E5DCF0; --primary-200: #C9B8E1;
+  --primary-300: #A98FCE; --primary-400: #7B57A6; --primary-500: #4E2E7F;
+  --primary-600: #422769; --primary-700: #362054; --primary-800: #2A183F;
+  --primary-900: #1D1029;
+
+  --accent-50: #F5F0FF;  --accent-100: #EDE4FF; --accent-200: #D9C6FE;
+  --accent-300: #BFA0FC; --accent-400: #A57DF9; --accent-500: #8B5CF6;
+  --accent-600: #7C43F0; --accent-700: #6929D6; --accent-800: #5420A8;
+  --accent-900: #3D1878;
+
+  --neutral-50: #FAFAFB;  --neutral-100: #F4F4F6; --neutral-200: #E7E7EB;
+  --neutral-300: #CFCFD6; --neutral-400: #9C9CA8; --neutral-500: #6E6E7C;
+  --neutral-600: #4F4F5A; --neutral-700: #3A3A43; --neutral-800: #26262C;
+  --neutral-900: #17171B;
+
+  /* Semantic */
+  --success: #16A34A;
+  --warning: #D97706;
+  --error:   #DC2626;
+  --info:    #8B5CF6;
+
+  /* Surfaces — light (default) */
+  --bg:           #FFFFFF;
+  --bg-subtle:    var(--neutral-50);
+  --surface:      #FFFFFF;
+  --surface-alt:  var(--primary-50);
+  --border:       var(--neutral-200);
+  --text:         var(--neutral-800);
+  --text-muted:   var(--neutral-500);
+  --text-heading: var(--secondary);
+  --text-on-brand:#FFFFFF;
+
+  /* Effects */
+  --gradient-brand: linear-gradient(135deg, var(--primary), var(--accent));
+  --focus-ring: 0 0 0 3px rgba(139, 92, 246, .45);
+  --shadow-sm: 0 1px 2px rgba(29, 16, 41, .08);
+  --shadow-md: 0 4px 12px rgba(29, 16, 41, .12);
+  --shadow-lg: 0 12px 32px rgba(29, 16, 41, .18);
+
+  /* Type */
+  --font-sans: 'LINE Seed Sans TH', 'LINE Seed Sans', -apple-system,
+               'Segoe UI', 'Noto Sans Thai', sans-serif;
+  --leading-body: 1.7;
+  --leading-heading: 1.3;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+}
+
+/* Dark theme: explicit choice wins, system preference as default */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg:           var(--secondary);
+    --bg-subtle:    var(--primary-900);
+    --surface:      var(--primary-800);
+    --surface-alt:  var(--primary-700);
+    --border:       rgba(255, 255, 255, .12);
+    --text:         var(--neutral-100);
+    --text-muted:   var(--neutral-300);
+    --text-heading: #FFFFFF;
+    --shadow-md:    0 4px 12px rgba(0, 0, 0, .4);
+  }
+}
+:root[data-theme='dark'] {
+  --bg:           var(--secondary);
+  --bg-subtle:    var(--primary-900);
+  --surface:      var(--primary-800);
+  --surface-alt:  var(--primary-700);
+  --border:       rgba(255, 255, 255, .12);
+  --text:         var(--neutral-100);
+  --text-muted:   var(--neutral-300);
+  --text-heading: #FFFFFF;
+  --shadow-md:    0 4px 12px rgba(0, 0, 0, .4);
+}
+
+/* --- Base ---------------------------------------------------------------- */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-heading);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: 0; /* never track Thai text */
+  margin: 0 0 .5em;
+}
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.25rem; }
+small, .caption { font-size: .75rem; color: var(--text-muted); }
+
+a { color: var(--primary); text-decoration-color: var(--accent-300); }
+a:hover { color: var(--accent-700); }
+:root[data-theme='dark'] a { color: var(--accent-300); }
+:root[data-theme='dark'] a:hover { color: var(--accent-200); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) a { color: var(--accent-300); }
+  :root:not([data-theme='light']) a:hover { color: var(--accent-200); }
+}
+
+:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+hr { border: 0; border-top: 1px solid var(--border); }
+
+/* --- Components ---------------------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .625rem 1.25rem; border: 1px solid transparent;
+  border-radius: var(--radius); font: inherit; font-weight: 700;
+  cursor: pointer; transition: background .15s, color .15s, box-shadow .15s;
+}
+.btn-primary   { background: var(--primary); color: var(--text-on-brand); }
+.btn-primary:hover { background: var(--primary-600); }
+.btn-secondary { background: transparent; color: var(--primary); border-color: var(--primary); }
+.btn-secondary:hover { background: var(--primary-50); }
+.btn-ghost     { background: transparent; color: var(--primary); }
+.btn-ghost:hover { background: var(--primary-50); }
+.btn-accent    { background: var(--accent); color: var(--primary-900); }
+.btn-accent:hover { background: var(--accent-400); }
+.btn:disabled  { opacity: .5; cursor: not-allowed; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm);
+}
+
+.badge {
+  display: inline-block; padding: .125rem .625rem; border-radius: var(--radius-full);
+  background: var(--accent-100); color: var(--accent-800);
+  font-size: .75rem; font-weight: 700;
+}
+
+.input {
+  width: 100%; padding: .625rem .875rem; font: inherit;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.input::placeholder { color: var(--text-muted); }
+.input:focus { border-color: var(--accent); box-shadow: var(--focus-ring); outline: none; }
+
+.hero-gradient { background: var(--gradient-brand); color: #FFFFFF; }
+.text-gradient {
+  background: var(--gradient-brand);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
